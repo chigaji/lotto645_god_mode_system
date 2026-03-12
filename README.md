@@ -43,13 +43,13 @@ github.com/chigaji/lotto645_god_mode_system
 ## Run
 
 ```bash
-GOCACHE=$(pwd)/.gocache go run .
+GOCACHE=$(pwd)/.gocache go run ./cmd/lotto645
 ```
 
 ## Useful flags
 
 ```bash
-go run . \
+go run ./cmd/lotto645 \
   -draw 1214 \
   -workers 4 \
   -mc-trials 1000000 \
@@ -90,6 +90,11 @@ Hot: 12, 33, 45
 Cold: 44
 Momentum: 3, 20, 33, 44, 45
 Score: 63.68
+```
+
+## Build project 
+```bash
+GOCACHE=$(pwd)/.gocache go build ./...
 ```
 
 ## Notes
