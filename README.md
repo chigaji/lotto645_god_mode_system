@@ -1,6 +1,6 @@
 # lotto645_god_mode_system
 
-High-performance Go engine for Korea Lotto 6/45 historical analysis, full-combination filtering, probabilistic scoring, and Monte Carlo ticket ranking.
+Research-oriented Go engine for Korea Lotto 6/45 historical analysis, full-combination filtering, calibrated probabilistic scoring, and structural Monte Carlo ticket ranking.
 
 ## Features
 
@@ -24,6 +24,8 @@ High-performance Go engine for Korea Lotto 6/45 historical analysis, full-combin
   - gap analysis
   - zone balance
   - Monte Carlo hit rate for `>= 3` matches
+- Learns model weights through walk-forward historical calibration instead of fixed hand-tuned weights
+- Uses a structural Monte Carlo generator that samples full 6-number draw geometry from historical profiles instead of only independent weighted number picks
 - Uses parallel combination evaluation
 - Uses an indexed Monte Carlo path based on `3-of-6` subset lookups to make large simulation runs practical
 
@@ -51,7 +53,12 @@ go run . \
   -draw 1214 \
   -workers 4 \
   -mc-trials 1000000 \
-  -mc-candidates 50000 \
+  -mc-candidates 10000 \
+  -calibration-windows 12 \
+  -calibration-stride 3 \
+  -calibration-sample 500 \
+  -calibration-mc-trials 500 \
+  -calibration-blend 0.35 \
   -hot "12,34,38,27,1,13,33,45,18,16" \
   -cold "43,2,5,8,44"
 ```
@@ -60,6 +67,11 @@ go run . \
 - `-workers`: number of worker goroutines
 - `-mc-trials`: Monte Carlo simulations
 - `-mc-candidates`: top structural candidates passed into Monte Carlo
+- `-calibration-windows`: walk-forward windows used to fit model weights
+- `-calibration-stride`: draw stride between calibration windows
+- `-calibration-sample`: sampled filtered tickets per calibration window
+- `-calibration-mc-trials`: structural Monte Carlo simulations per calibration window
+- `-calibration-blend`: prior-weight share retained after calibration
 - `-hot`: override hot-number classification
 - `-cold`: override cold-number classification
 
@@ -84,4 +96,7 @@ Score: 63.68
 
 - Default hot and cold overrides match the March 7, 2026 prompt configuration for draw `1214`.
 - Historical draw data is loaded from `https://smok95.github.io/lotto/results/all.json`.
-- The current Monte Carlo implementation evaluates simulated draws against candidate tickets through indexed triple subsets instead of a full candidate scan.
+- Calibration is performed with walk-forward backtesting over historical draws and converts observed feature lift into final ensemble weights.
+- The Monte Carlo engine now samples whole-draw structure from historical profiles, then evaluates simulated hits through indexed triple subsets instead of scanning every candidate.
+- The default calibration budget is intentionally moderate for practical runtimes; increase `-calibration-windows` or `-calibration-sample` when you want heavier research passes.
+- The default Monte Carlo candidate cap is also intentionally moderate; raise `-mc-candidates` for heavier research runs.
