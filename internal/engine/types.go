@@ -57,6 +57,7 @@ type Stats struct {
 	Momentum     map[int]bool
 	Hot          map[int]bool
 	Cold         map[int]bool
+	Overdue      map[int]bool
 	Profiles     []StructuralProfile
 	ProfileDecay []float64
 	ProfileCDF   []float64
@@ -74,6 +75,7 @@ type Ticket struct {
 	High          int
 	HotCount      int
 	ColdCount     int
+	OverdueCount  int
 	MomentumCount int
 	ConsecPairs   int
 	FreqScore     float64

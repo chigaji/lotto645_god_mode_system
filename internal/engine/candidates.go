@@ -74,6 +74,9 @@ func evaluateTicket(nums [ticketSize]int, stats Stats) *Ticket {
 		if stats.Cold[n] {
 			t.ColdCount++
 		}
+		if stats.Overdue[n] {
+			t.OverdueCount++
+		}
 		if stats.Momentum[n] {
 			t.MomentumCount++
 		}

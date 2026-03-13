@@ -11,6 +11,7 @@ func buildStats(draws []Draw, cfg Config) Stats {
 		Momentum:    make(map[int]bool),
 		Hot:         make(map[int]bool),
 		Cold:        make(map[int]bool),
+		Overdue:     make(map[int]bool),
 		MarkovRef:   append([]int(nil), draws[len(draws)-1].Sorted...),
 	}
 	stats.PreviousSet = make(map[int]bool, ticketSize)
@@ -119,21 +120,33 @@ func buildStats(draws []Draw, cfg Config) Stats {
 	}
 
 	var coldRank []numberedCount
+	var overdueRank []numberedCount
 	for n := 1; n <= maxNumber; n++ {
-		coldRank = append(coldRank, numberedCount{Number: n, Count: int(gaps[n] * 1000)})
+		coldRank = append(coldRank, numberedCount{Number: n, Count: hotCounts[n]})
+		overdueRank = append(overdueRank, numberedCount{Number: n, Count: int(gaps[n] * 1000)})
 	}
 	sort.Slice(coldRank, func(i, j int) bool {
 		if coldRank[i].Count == coldRank[j].Count {
 			return coldRank[i].Number < coldRank[j].Number
 		}
-		return coldRank[i].Count > coldRank[j].Count
+		return coldRank[i].Count < coldRank[j].Count
 	})
 	for i := 0; i < minInt(5, len(coldRank)); i++ {
 		stats.Cold[coldRank[i].Number] = true
 	}
+	sort.Slice(overdueRank, func(i, j int) bool {
+		if overdueRank[i].Count == overdueRank[j].Count {
+			return overdueRank[i].Number < overdueRank[j].Number
+		}
+		return overdueRank[i].Count > overdueRank[j].Count
+	})
+	for i := 0; i < minInt(5, len(overdueRank)); i++ {
+		stats.Overdue[overdueRank[i].Number] = true
+	}
 
 	applyOverrideSet(stats.Hot, cfg.HotOverride)
 	applyOverrideSet(stats.Cold, cfg.ColdOverride)
+	applyOverrideSet(stats.Overdue, cfg.OverdueOverride)
 
 	markovBase := make([]float64, maxNumber+1)
 	for n := 1; n <= maxNumber; n++ {

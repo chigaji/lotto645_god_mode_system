@@ -37,6 +37,7 @@ func calibrateWeights(draws []Draw, cfg Config) CalibrationResult {
 				historyCfg := cfg
 				historyCfg.HotOverride = ""
 				historyCfg.ColdOverride = ""
+				historyCfg.OverdueOverride = ""
 				stats := buildStats(history, historyCfg)
 				sample := sampleFilteredTickets(stats, cfg.CalibrationSample, int64(target.No)*104729)
 				if len(sample) < 100 {

@@ -15,6 +15,10 @@ Research-oriented Go engine for Korea Lotto 6/45 historical analysis, full-combi
   - exactly one consecutive pair
   - sum range `121-160`
   - minimum `2` hot, `1` cold, and `3` momentum numbers
+- Classifies numbers separately as:
+  - `hot`: highest 15-year frequency
+  - `cold`: lowest 15-year frequency
+  - `overdue`: longest current absence gap
 - Scores candidates using:
   - long-term frequency
   - recency decay
@@ -58,9 +62,7 @@ go run ./cmd/lotto645 \
   -calibration-stride 3 \
   -calibration-sample 500 \
   -calibration-mc-trials 500 \
-  -calibration-blend 0.35 \
-  -hot "12,34,38,27,1,13,33,45,18,16" \
-  -cold "43,2,5,8,44"
+  -calibration-blend 0.35
 ```
 
 - `-draw`: latest draw to analyze
@@ -74,6 +76,7 @@ go run ./cmd/lotto645 \
 - `-calibration-blend`: prior-weight share retained after calibration
 - `-hot`: override hot-number classification
 - `-cold`: override cold-number classification
+- `-overdue`: override overdue-number classification
 
 ## Output
 
@@ -88,6 +91,7 @@ Odd/Even: 3/3
 High/Low: 3/3
 Hot: 12, 33, 45
 Cold: 44
+Overdue: 12
 Momentum: 3, 20, 33, 44, 45
 Score: 63.68
 ```
@@ -99,7 +103,8 @@ GOCACHE=$(pwd)/.gocache go build ./...
 
 ## Notes
 
-- Default hot and cold overrides match the March 7, 2026 prompt configuration for draw `1214`.
+- By default, hot/cold/overdue sets are computed from history; overrides are optional.
+- The engine approximates 15 years as the most recent 780 draws when enough history is available.
 - Historical draw data is loaded from `https://smok95.github.io/lotto/results/all.json`.
 - Calibration is performed with walk-forward backtesting over historical draws and converts observed feature lift into final ensemble weights.
 - The Monte Carlo engine now samples whole-draw structure from historical profiles, then evaluates simulated hits through indexed triple subsets instead of scanning every candidate.

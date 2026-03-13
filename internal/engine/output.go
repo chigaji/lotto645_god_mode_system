@@ -21,6 +21,7 @@ func printCalibration(cal CalibrationResult) {
 func printTicket(label string, t Ticket, stats Stats) {
 	hot := make([]string, 0, 3)
 	cold := make([]string, 0, 2)
+	overdue := make([]string, 0, 2)
 	momentum := make([]string, 0, 4)
 	for _, n := range t.Numbers {
 		if stats.Hot[n] {
@@ -28,6 +29,9 @@ func printTicket(label string, t Ticket, stats Stats) {
 		}
 		if stats.Cold[n] {
 			cold = append(cold, fmt.Sprintf("%d", n))
+		}
+		if stats.Overdue[n] {
+			overdue = append(overdue, fmt.Sprintf("%d", n))
 		}
 		if stats.Momentum[n] {
 			momentum = append(momentum, fmt.Sprintf("%d", n))
@@ -41,6 +45,7 @@ func printTicket(label string, t Ticket, stats Stats) {
 	fmt.Printf("High/Low: %d/%d\n", t.High, t.Low)
 	fmt.Printf("Hot: %s\n", strings.Join(hot, ", "))
 	fmt.Printf("Cold: %s\n", strings.Join(cold, ", "))
+	fmt.Printf("Overdue: %s\n", strings.Join(overdue, ", "))
 	fmt.Printf("Momentum: %s\n", strings.Join(momentum, ", "))
 	fmt.Printf("Score: %.2f\n\n", t.FinalScore)
 }

@@ -27,6 +27,7 @@ type Config struct {
 	HTTPTimeout         time.Duration
 	HotOverride         string
 	ColdOverride        string
+	OverdueOverride     string
 	CalibrationWindows  int
 	CalibrationStride   int
 	CalibrationSample   int
@@ -40,8 +41,9 @@ func ParseConfig() Config {
 	flag.IntVar(&cfg.Workers, "workers", runtime.NumCPU(), "worker count")
 	flag.IntVar(&cfg.MonteCarloTrials, "mc-trials", defaultMCTrials, "monte carlo trial count")
 	flag.IntVar(&cfg.MonteCarloCandCap, "mc-candidates", defaultMCCands, "max candidate tickets evaluated in monte carlo")
-	flag.StringVar(&cfg.HotOverride, "hot", "12,34,38,27,1,13,33,45,18,16", "comma-separated hot numbers override")
-	flag.StringVar(&cfg.ColdOverride, "cold", "43,2,5,8,44", "comma-separated cold numbers override")
+	flag.StringVar(&cfg.HotOverride, "hot", "", "comma-separated hot numbers override")
+	flag.StringVar(&cfg.ColdOverride, "cold", "", "comma-separated cold numbers override")
+	flag.StringVar(&cfg.OverdueOverride, "overdue", "", "comma-separated overdue numbers override")
 	flag.IntVar(&cfg.CalibrationWindows, "calibration-windows", defaultCalibrationWins, "number of walk-forward windows")
 	flag.IntVar(&cfg.CalibrationStride, "calibration-stride", defaultCalibrationStep, "draw stride between calibration windows")
 	flag.IntVar(&cfg.CalibrationSample, "calibration-sample", defaultCalibrationSamps, "sampled candidate tickets per calibration window")
